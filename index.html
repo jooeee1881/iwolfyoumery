@@ -1,11 +1,896 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>mery</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>hey mery 💙</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Caveat:wght@400;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --deep: #020818;
+    --navy: #0a1628;
+    --blue1: #0d2b5e;
+    --blue2: #1a4a9c;
+    --blue3: #2d6fd4;
+    --sky: #5ba3f5;
+    --light: #a8d4ff;
+    --white: #f0f8ff;
+    --accent1: #ff6b9d;
+    --accent2: #ffd166;
+    --accent3: #06d6a0;
+    --accent4: #c77dff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--sky);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s;
+    mix-blend-mode: screen;
+  }
+  .cursor-trail {
+    width: 30px; height: 30px;
+    border: 1.5px solid var(--blue3);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.15s ease;
+    mix-blend-mode: screen;
+  }
+
+  /* FIREWORKS CANVAS */
+  #fireworks-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 2rem;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(29,74,156,0.4) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 80% 80%, rgba(93,163,245,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 20% 60%, rgba(10,22,40,0.8) 0%, transparent 70%),
+      var(--deep);
+  }
+
+  .star-field {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--dur) ease-in-out infinite;
+    animation-delay: var(--del);
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.1; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.5); }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    color: var(--sky);
+    letter-spacing: 0.3em;
+    margin-bottom: 1rem;
+    animation: fadeDown 1s ease 0.5s both;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 20vw, 16rem);
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    position: relative;
+    animation: fadeDown 1s ease 0.8s both;
+  }
+
+  .hero-title span {
+    display: block;
+    background: linear-gradient(135deg, var(--sky) 0%, var(--light) 40%, var(--blue3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(91,163,245,0.5));
+  }
+
+  .hero-sub {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(1.2rem, 4vw, 2rem);
+    color: var(--accent1);
+    margin-top: 1rem;
+    animation: fadeDown 1s ease 1.1s both;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--blue3);
+    letter-spacing: 0.3em;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* FLOATING DECO ELEMENTS */
+  .deco-float {
+    position: absolute;
+    pointer-events: none;
+    user-select: none;
+    animation: floatAround var(--fdur, 8s) ease-in-out infinite;
+    animation-delay: var(--fdel, 0s);
+  }
+
+  @keyframes floatAround {
+    0%, 100% { transform: translateY(0) rotate(var(--frot, 0deg)); }
+    33% { transform: translateY(-20px) rotate(calc(var(--frot, 0deg) + 5deg)); }
+    66% { transform: translateY(10px) rotate(calc(var(--frot, 0deg) - 3deg)); }
+  }
+
+  /* CHAOS GRID SECTION */
+  .chaos-section {
+    padding: 6rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--blue3);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  /* LYRICS MARQUEE */
+  .marquee-wrapper {
+    overflow: hidden;
+    padding: 1rem 0;
+    border-top: 1px solid rgba(91,163,245,0.2);
+    border-bottom: 1px solid rgba(91,163,245,0.2);
+    margin: 4rem 0;
+    position: relative;
+  }
+
+  .marquee-track {
+    display: flex;
+    gap: 3rem;
+    animation: marquee 25s linear infinite;
+    white-space: nowrap;
+  }
+
+  .marquee-track.reverse {
+    animation-direction: reverse;
+    animation-duration: 20s;
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .marquee-item {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    color: var(--sky);
+    flex-shrink: 0;
+  }
+
+  .marquee-item.alt { color: var(--accent1); }
+  .marquee-item.alt2 { color: var(--accent2); }
+  .marquee-item.alt3 { color: var(--accent4); }
+
+  /* LETTER SECTION */
+  .letter-section {
+    padding: 6rem 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .letter-card {
+    background: rgba(13, 43, 94, 0.3);
+    border: 1px solid rgba(91,163,245,0.2);
+    border-radius: 2px;
+    padding: 3rem;
+    position: relative;
+    backdrop-filter: blur(10px);
+  }
+
+  .letter-card::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px; right: -1px; bottom: -1px;
+    border-radius: 2px;
+    background: linear-gradient(135deg, rgba(91,163,245,0.3), transparent 50%, rgba(199,125,255,0.2));
+    z-index: -1;
+  }
+
+  .letter-tape {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+    background: rgba(168,212,255,0.3);
+    width: 60px;
+    height: 22px;
+    border-radius: 2px;
+  }
+
+  .letter-date {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--blue3);
+    letter-spacing: 0.2em;
+    margin-bottom: 2rem;
+  }
+
+  .letter-dear {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    color: var(--sky);
+    margin-bottom: 1.5rem;
+  }
+
+  .letter-body {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    line-height: 1.9;
+    color: var(--light);
+    border-left: 2px solid rgba(91,163,245,0.3);
+    padding-left: 1.5rem;
+  }
+
+  .letter-body .placeholder {
+    color: rgba(91,163,245,0.4);
+    font-style: italic;
+    border-bottom: 1px dashed rgba(91,163,245,0.3);
+  }
+
+  .letter-sign {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.8rem;
+    color: var(--accent1);
+    text-align: right;
+    margin-top: 2rem;
+  }
+
+  /* PLAYLIST SECTION */
+  .playlist-section {
+    padding: 4rem 2rem 6rem;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .playlist-header {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 8vw, 5rem);
+    letter-spacing: 0.05em;
+    background: linear-gradient(90deg, var(--accent4), var(--sky));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 2rem;
+  }
+
+  .playlist-link-box {
+    background: rgba(45,111,212,0.1);
+    border: 1px solid rgba(91,163,245,0.25);
+    border-radius: 4px;
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    color: var(--white);
+    transition: all 0.3s ease;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+  }
+
+  .playlist-link-box:hover {
+    background: rgba(45,111,212,0.25);
+    border-color: var(--sky);
+    transform: translateX(4px);
+  }
+
+  .playlist-icon {
+    width: 44px; height: 44px;
+    background: #1DB954;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .playlist-placeholder {
+    color: rgba(91,163,245,0.4);
+    font-style: italic;
+    font-size: 0.8rem;
+  }
+
+  /* STICKER NOTES */
+  .sticker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1.5rem;
+    padding: 4rem 2rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .sticker {
+    padding: 1.2rem;
+    transform: rotate(var(--rot, 0deg));
+    transition: transform 0.3s ease;
+    position: relative;
+    cursor: default;
+  }
+
+  .sticker:hover { transform: rotate(0deg) scale(1.05); z-index: 10; }
+
+  .sticker-inner {
+    padding: 1.2rem;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .sticker-text {
+    font-family: 'Caveat', cursive;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 4rem 2rem 6rem;
+    position: relative;
+  }
+
+  .footer-big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 12vw, 10rem);
+    line-height: 0.9;
+    color: rgba(91,163,245,0.08);
+    letter-spacing: 0.05em;
+    margin-bottom: 2rem;
+  }
+
+  .footer-heart {
+    font-size: 3rem;
+    animation: heartbeat 1.5s ease-in-out infinite;
+    display: inline-block;
+  }
+
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.2); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.1); }
+  }
+
+  .footer-small {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--blue2);
+    letter-spacing: 0.3em;
+    margin-top: 1rem;
+  }
+
+  /* NOISE OVERLAY */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 200;
+    opacity: 0.4;
+  }
+
+  /* ANIMATED GRADIENT BORDER */
+  .glow-border {
+    position: relative;
+    overflow: hidden;
+  }
+  .glow-border::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(var(--angle, 0deg), var(--blue3), var(--accent4), var(--sky), var(--accent1));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: destination-out;
+    mask-composite: exclude;
+    animation: spinBorder 4s linear infinite;
+  }
+  @keyframes spinBorder {
+    to { --angle: 360deg; }
+  }
+  @property --angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  /* SCATTERED EMOJI / SYMBOLS */
+  .scatter {
+    position: absolute;
+    font-size: var(--sz, 1.5rem);
+    opacity: 0.15;
+    animation: scatter-float var(--sdur, 6s) ease-in-out infinite;
+    animation-delay: var(--sdel, 0s);
+    pointer-events: none;
+    user-select: none;
+  }
+  @keyframes scatter-float {
+    0%, 100% { transform: translateY(0) rotate(var(--srot, 0deg)); opacity: 0.15; }
+    50% { transform: translateY(-15px) rotate(calc(var(--srot, 0deg) + 10deg)); opacity: 0.3; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .letter-card { padding: 2rem 1.5rem; }
+    .sticker-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
 </head>
 <body>
-    
+
+<canvas id="fireworks-canvas"></canvas>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursor-trail"></div>
+
+<!-- ═══════════════════════════════════════
+     HERO
+════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <!-- Stars -->
+  <div class="star-field" id="star-field"></div>
+
+  <!-- Scattered symbols -->
+  <span class="scatter" style="top:10%;left:8%;--sz:2rem;--sdur:7s;--srot:-15deg">✦</span>
+  <span class="scatter" style="top:20%;right:10%;--sz:1.2rem;--sdur:5s;--sdel:1s;--srot:20deg">✧</span>
+  <span class="scatter" style="top:70%;left:5%;--sz:3rem;--sdur:9s;--sdel:2s;--srot:45deg">⋆</span>
+  <span class="scatter" style="top:40%;right:5%;--sz:1.8rem;--sdur:6s;--sdel:3s">◦</span>
+  <span class="scatter" style="bottom:20%;right:15%;--sz:2.5rem;--sdur:8s;--sdel:0.5s;--srot:-30deg">✶</span>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">✦ &nbsp; bu sayfa sana özel &nbsp; ✦</p>
+    <h1 class="hero-title">
+      <span>MERY</span>
+    </h1>
+    <p class="hero-sub">— sevgilim, en güzelim —</p>
+  </div>
+
+  <div class="scroll-hint">↓ &nbsp; aşağı kaydır &nbsp; ↓</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     MARQUEE 1
+════════════════════════════════════════ -->
+<div class="marquee-wrapper">
+  <div class="marquee-track">
+    <span class="marquee-item">seni seviyorum</span>
+    <span class="marquee-item alt">💙</span>
+    <span class="marquee-item">i love you</span>
+    <span class="marquee-item alt2">✦</span>
+    <span class="marquee-item">hep yanındayım</span>
+    <span class="marquee-item alt3">✧</span>
+    <span class="marquee-item">MERY MERY MERY</span>
+    <span class="marquee-item alt">💙</span>
+
+    <!-- Repeat for seamless loop -->
+    <span class="marquee-item">seni seviyorum</span>
+    <span class="marquee-item alt">💙</span>
+    <span class="marquee-item">i love you</span>
+    <span class="marquee-item alt2">✦</span>
+    <span class="marquee-item">hep yanındayım</span>
+    <span class="marquee-item alt3">✧</span>
+    <span class="marquee-item">MERY MERY MERY</span>
+    <span class="marquee-item alt">💙</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     STICKER NOTES
+════════════════════════════════════════ -->
+<div class="sticker-grid">
+  <div class="sticker" style="--rot: -3deg">
+    <div class="sticker-inner" style="background: #a8d4ff; border-radius: 2px;">
+      <div class="sticker-text">sen benim favorimsin 💙</div>
+    </div>
+  </div>
+  <div class="sticker" style="--rot: 2deg">
+    <div class="sticker-inner" style="background: #ffd166; border-radius: 2px;">
+      <div class="sticker-text">seninle her an özel ✨</div>
+    </div>
+  </div>
+  <div class="sticker" style="--rot: -1.5deg">
+    <div class="sticker-inner" style="background: #ff9eb5; border-radius: 2px;">
+      <div class="sticker-text">gözlerin en güzel şey 🌊</div>
+    </div>
+  </div>
+  <div class="sticker" style="--rot: 3deg">
+    <div class="sticker-inner" style="background: #c77dff; border-radius: 2px;">
+      <div class="sticker-text" style="color:#1a0a2e">aklımdan çıkmıyorsun 🫧</div>
+    </div>
+  </div>
+  <div class="sticker" style="--rot: -2.5deg">
+    <div class="sticker-inner" style="background: #06d6a0; border-radius: 2px;">
+      <div class="sticker-text" style="color:#01261e">her gün seninle daha güzel 🌿</div>
+    </div>
+  </div>
+  <div class="sticker" style="--rot: 1deg">
+    <div class="sticker-inner" style="background: #5ba3f5; border-radius: 2px;">
+      <div class="sticker-text">sen benim dünyamsın 🌌</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MARQUEE 2 (reverse)
+════════════════════════════════════════ -->
+<div class="marquee-wrapper">
+  <div class="marquee-track reverse">
+    <span class="marquee-item alt3">[ BU ŞARKI SENİN İÇİN ]</span>
+    <span class="marquee-item">♫</span>
+    <span class="marquee-item alt2">seninle dinlemek istiyorum</span>
+    <span class="marquee-item alt">♪</span>
+    <span class="marquee-item">şarkı sözleri senin gibi güzel</span>
+    <span class="marquee-item alt3">♫</span>
+    <span class="marquee-item alt">[ BU ŞARKI SENİN İÇİN ]</span>
+    <span class="marquee-item">♫</span>
+    <span class="marquee-item alt2">seninle dinlemek istiyorum</span>
+    <span class="marquee-item alt">♪</span>
+    <span class="marquee-item">şarkı sözleri senin gibi güzel</span>
+    <span class="marquee-item alt3">♫</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     LETTER
+════════════════════════════════════════ -->
+<section class="letter-section">
+  <p class="section-label">✦ &nbsp; sana özel bir mektup</p>
+  <div class="letter-card glow-border">
+    <div class="letter-tape"></div>
+    <p class="letter-date">☾ &nbsp; 2025 &nbsp; — &nbsp; İzmit</p>
+    <p class="letter-dear">sevgili Mery,</p>
+    <div class="letter-body">
+      <p class="placeholder">
+        [burayı sen dolduracaksın — sevdiğin o cümleleri yaz,<br>
+        kalbinden gelenleri, sadece ona söyleyeceklerini...]
+      </p>
+      <br>
+      <p class="placeholder">
+        [ikinci paragraf: birlikte yaşadığınız bir anı,<br>
+        seni nasıl hissettirdiğini, neden özel olduğunu...]
+      </p>
+      <br>
+      <p class="placeholder">
+        [son cümle: en güçlü, en içten olanı sakla buraya.]
+      </p>
+    </div>
+    <p class="letter-sign">— hep senin 💙</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PLAYLIST
+════════════════════════════════════════ -->
+<section class="playlist-section">
+  <p class="section-label">♫ &nbsp; bizim şarkılarımız</p>
+  <h2 class="playlist-header">PLAYLIST</h2>
+
+  <a href="BURAYA_SPOTIFY_LINK_GEL" class="playlist-link-box" id="spotify-link">
+    <div class="playlist-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+    </div>
+    <div>
+      <div>bizim playlist</div>
+      <div class="playlist-placeholder">← linki buraya yapıştır (index.html'de "BURAYA_SPOTIFY_LINK_GEL" yaz)</div>
+    </div>
+  </a>
+</section>
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+════════════════════════════════════════ -->
+<footer class="footer">
+  <div class="footer-big">MERY</div>
+  <div class="footer-heart">💙</div>
+  <p class="footer-small">made with love &nbsp;∙&nbsp; just for you</p>
+</footer>
+
+<script>
+// ── CURSOR ──────────────────────────────
+const cursor = document.getElementById('cursor');
+const trail = document.getElementById('cursor-trail');
+let mx = 0, my = 0, tx = 0, ty = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx - 6 + 'px';
+  cursor.style.top = my - 6 + 'px';
+});
+
+function animateTrail() {
+  tx += (mx - tx) * 0.12;
+  ty += (my - ty) * 0.12;
+  trail.style.left = tx - 15 + 'px';
+  trail.style.top = ty - 15 + 'px';
+  requestAnimationFrame(animateTrail);
+}
+animateTrail();
+
+// ── STARS ───────────────────────────────
+const sf = document.getElementById('star-field');
+for (let i = 0; i < 120; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const sz = Math.random() * 2.5 + 0.5;
+  s.style.cssText = `
+    width:${sz}px;height:${sz}px;
+    left:${Math.random()*100}%;top:${Math.random()*100}%;
+    --dur:${2+Math.random()*4}s;
+    --del:${Math.random()*5}s;
+  `;
+  sf.appendChild(s);
+}
+
+// ── FIREWORKS ───────────────────────────
+const canvas = document.getElementById('fireworks-canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+const COLORS = [
+  '#5ba3f5','#a8d4ff','#2d6fd4','#1a4a9c',
+  '#ff6b9d','#ffd166','#c77dff','#06d6a0',
+  '#ffffff','#e0f0ff'
+];
+
+class Particle {
+  constructor(x, y, color) {
+    this.x = x; this.y = y;
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 6 + 1;
+    this.vx = Math.cos(angle) * speed;
+    this.vy = Math.sin(angle) * speed;
+    this.alpha = 1;
+    this.color = color;
+    this.radius = Math.random() * 3 + 1;
+    this.decay = Math.random() * 0.015 + 0.01;
+    this.gravity = 0.08;
+    this.trail = [];
+  }
+  update() {
+    this.trail.push({x: this.x, y: this.y, a: this.alpha});
+    if (this.trail.length > 8) this.trail.shift();
+    this.vx *= 0.98;
+    this.vy *= 0.98;
+    this.vy += this.gravity;
+    this.x += this.vx;
+    this.y += this.vy;
+    this.alpha -= this.decay;
+  }
+  draw() {
+    // Trail
+    for (let i = 0; i < this.trail.length; i++) {
+      const t = this.trail[i];
+      const ratio = i / this.trail.length;
+      ctx.save();
+      ctx.globalAlpha = t.a * ratio * 0.4;
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, this.radius * ratio * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.globalAlpha = this.alpha;
+    ctx.fillStyle = this.color;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = this.color;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+class Rocket {
+  constructor() {
+    this.x = canvas.width * (0.2 + Math.random() * 0.6);
+    this.y = canvas.height;
+    this.targetY = canvas.height * (0.1 + Math.random() * 0.4);
+    this.speed = 8 + Math.random() * 6;
+    this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    this.exploded = false;
+    this.trail = [];
+  }
+  update() {
+    this.trail.push({x: this.x, y: this.y});
+    if (this.trail.length > 15) this.trail.shift();
+    this.y -= this.speed;
+    if (this.y <= this.targetY) this.exploded = true;
+  }
+  draw() {
+    for (let i = 0; i < this.trail.length; i++) {
+      const t = this.trail[i];
+      const ratio = i / this.trail.length;
+      ctx.save();
+      ctx.globalAlpha = ratio * 0.6;
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, 2 * ratio, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#fff';
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = this.color;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  explode() {
+    const color = this.color;
+    const count = 100 + Math.floor(Math.random() * 60);
+    const particles = [];
+    for (let i = 0; i < count; i++) {
+      particles.push(new Particle(this.x, this.y, color));
+    }
+    // Extra sparkle ring
+    for (let i = 0; i < 20; i++) {
+      const angle = (i / 20) * Math.PI * 2;
+      const p = new Particle(this.x, this.y, '#ffffff');
+      p.vx = Math.cos(angle) * (8 + Math.random() * 4);
+      p.vy = Math.sin(angle) * (8 + Math.random() * 4);
+      p.radius = 1.5;
+      particles.push(p);
+    }
+    return particles;
+  }
+}
+
+let rockets = [];
+let particles = [];
+let fw_active = true;
+let fw_count = 0;
+
+function launchRocket() {
+  if (!fw_active) return;
+  rockets.push(new Rocket());
+  fw_count++;
+  const next = fw_count < 12 ? 300 + Math.random() * 500 : 800 + Math.random() * 1200;
+  if (fw_count < 30) {
+    setTimeout(launchRocket, next);
+  } else {
+    setTimeout(() => {
+      fw_active = false;
+      // Fade canvas out
+      let op = 1;
+      const fade = setInterval(() => {
+        op -= 0.02;
+        canvas.style.opacity = op;
+        if (op <= 0) { clearInterval(fade); canvas.style.display = 'none'; }
+      }, 50);
+    }, 5000);
+  }
+}
+
+function animateFireworks() {
+  ctx.fillStyle = 'rgba(2,8,24,0.18)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (let i = rockets.length - 1; i >= 0; i--) {
+    rockets[i].update();
+    rockets[i].draw();
+    if (rockets[i].exploded) {
+      particles.push(...rockets[i].explode());
+      rockets.splice(i, 1);
+    }
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    particles[i].update();
+    particles[i].draw();
+    if (particles[i].alpha <= 0) particles.splice(i, 1);
+  }
+
+  requestAnimationFrame(animateFireworks);
+}
+
+// Start fireworks on load
+window.addEventListener('load', () => {
+  setTimeout(launchRocket, 300);
+  animateFireworks();
+});
+
+// Click anywhere to launch extra fireworks
+document.addEventListener('click', e => {
+  if (!fw_active) return;
+  const r = new Rocket();
+  r.x = e.clientX;
+  r.targetY = e.clientY - 30;
+  rockets.push(r);
+});
+</script>
 </body>
 </html>
