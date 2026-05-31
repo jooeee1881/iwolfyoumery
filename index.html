@@ -33,6 +33,132 @@
     cursor: none;
   }
 
+
+
+  /*GALLERY KODLARI*/
+
+.gallery-section {
+  padding: 6rem 2rem;
+  max-width: 1000px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 3.5rem 2rem;
+  margin-top: 3rem;
+  padding: 2rem 0;
+}
+
+.polaroid {
+  background: rgba(13, 43, 94, 0.25);
+  border: 1px solid rgba(91, 163, 245, 0.2);
+  padding: 1.2rem 1.2rem 2rem 1.2rem;
+  border-radius: 4px;
+  position: relative;
+  backdrop-filter: blur(8px);
+  transform: rotate(var(--rot, 0deg));
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 15px 25px rgba(2, 8, 24, 0.8);
+}
+
+.polaroid::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, var(--glow-color, var(--sky)), transparent 60%);
+  z-index: -1;
+  opacity: 0.3;
+  transition: opacity 0.4s ease;
+}
+
+.polaroid:hover {
+  transform: rotate(0deg) scale(1.08) translateY(-10px);
+  z-index: 10;
+  border-color: var(--glow-color, var(--sky));
+  box-shadow: 0 15px 35px var(--glow-color, rgba(91,163,245,0.4));
+}
+
+.polaroid:hover::before {
+  opacity: 1;
+}
+
+.polaroid .tape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(calc(var(--rot) * -1)); /* Eğimi dengelemek için */
+  background: rgba(168, 212, 255, 0.3);
+  width: 70px;
+  height: 22px;
+  border-radius: 2px;
+  z-index: 2;
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.photo-placeholder {
+  width: 100%;
+  aspect-ratio: 1 / 1; /* Fotoğrafları kare yapar */
+  background: rgba(2, 8, 24, 0.6);
+  border: 1px solid rgba(91, 163, 245, 0.15);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Görsel eklenene kadar görünecek metin */
+.photo-placeholder::before {
+  content: '[ fotoğraf bekleniyor ]';
+  position: absolute;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.75rem;
+  color: rgba(91, 163, 245, 0.4);
+  z-index: 0;
+}
+
+.photo-placeholder img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Resmi kutuya sığdırır, bozmaz */
+  z-index: 1; /* Placeholder yazısının üstüne çıkması için */
+  transition: transform 0.6s ease;
+}
+
+.polaroid:hover .photo-placeholder img {
+  transform: scale(1.05); /* Üzerine gelince resim hafifçe büyür */
+}
+
+.polaroid .caption {
+ font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.6rem;
+  color: var(--light);
+  text-align: center;
+  margin-top: 1.2rem;
+  line-height: 1.1;
+  transition: color 0.3s ease;
+}
+
+.polaroid:hover .caption {
+  color: var(--white);
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .gallery-grid {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 2.5rem 1rem;
+  }
+}
+
+
   /* CUSTOM CURSOR */
   .cursor {
     width: 12px; height: 12px;
@@ -370,38 +496,49 @@
 
   /* STICKER NOTES */
   .sticker-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin: 0;
+    padding: 1.5rem;
     gap: 1.5rem;
-    padding: 4rem 2rem;
-    max-width: 1000px;
-    margin: 0 auto;
+    background: transparent;
   }
 
   .sticker {
-    padding: 1.2rem;
-    transform: rotate(var(--rot, 0deg));
-    transition: transform 0.3s ease;
+    width: calc(100vw - 3rem);
+    height: calc(100vw - 3rem);
+    flex-shrink: 0;
     position: relative;
     cursor: default;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    overflow: hidden;
   }
 
-  .sticker:hover { transform: rotate(0deg) scale(1.05); z-index: 10; }
+  .sticker:hover .sticker-inner { transform: scale(1.03); }
 
   .sticker-inner {
-    padding: 1.2rem;
-    min-height: 120px;
+    width: 100%;
+    height: 100%;
+    padding: 2.5rem;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    align-items: center;
+    text-align: center;
+    transition: transform 0.3s ease;
   }
 
   .sticker-text {
     font-family: 'Caveat', cursive;
-    font-size: 1.1rem;
-    line-height: 1.5;
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    line-height: 1.6;
     color: var(--navy);
     font-weight: 600;
+    max-width: 80%;
   }
 
   /* FOOTER */
@@ -498,6 +635,33 @@
     .letter-card { padding: 2rem 1.5rem; }
     .sticker-grid { grid-template-columns: repeat(2, 1fr); }
   }
+
+@media (min-width: 768px) {
+    .sticker-grid {
+      flex-direction: row;
+      flex-wrap: wrap;
+      padding: 3rem;
+      gap: 2rem;
+    }
+    .sticker {
+      width: calc(50% - 1rem);
+      height: calc(50vw - 2rem);
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .sticker-grid {
+      padding: 4rem;
+      gap: 2rem;
+    }
+    .sticker {
+      width: calc(33.333% - 1.4rem);
+      height: calc(33.333vw - 1.4rem);
+    }
+  }
+
+
+
 </style>
 </head>
 <body>
@@ -594,6 +758,89 @@
     </div>
   </div>
 </div>
+
+<!-- ═══════════════════════════════════════
+     Gallery
+════════════════════════════════════════ -->
+<section class="gallery-section">
+  <p class="section-label">✧ &nbsp; bizim anılarımız &nbsp; ✧</p>
+  
+  <div class="gallery-grid">
+    
+    <div class="polaroid" style="--rot: -3deg; --glow-color: var(--accent1);">
+      <div class="tape"></div>
+      <div class="photo-placeholder">
+        <img src="IMG_1730.jpeg" alt="Anı 1">
+      </div>
+      <p class="caption">bu kadını ifşalamaya bayılıyorumm</p>
+    </div>
+
+    <div class="polaroid" style="--rot: 2deg; --glow-color: var(--sky);">
+      <div class="tape"></div>
+      <div class="photo-placeholder">
+        <img src="IMG_1659.jpeg" alt="Anı 2">
+      </div>
+      <p class="caption">Burada dönmedolapta korkuyoruz ama öpüşüyoruz komikti...</p>
+    </div>
+
+    <div class="polaroid" style="--rot: -1deg; --glow-color: var(--accent2);">
+      <div class="tape"></div>
+      <div class="photo-placeholder">
+        <img src="IMG_1594.jpeg" alt="Anı 3">
+      </div>
+      <p class="caption">TÜM FUARA ÇÖKMÜŞTÜK GECE TAMAMEN BİZİMDİ🫧</p>
+    </div>
+
+    <div class="polaroid" style="--rot: 4deg; --glow-color: var(--accent4);">
+      <div class="tape"></div>
+      <div class="photo-placeholder">
+        <img src="IMG_1736.jpeg" alt="Anı 4">
+      </div>
+      <p class="caption">o mükemmel gün... Rüya gibiydi ama ben bu kadına çıkma teklifi ettim 30.05.26</p>
+    </div>
+
+     <div class="polaroid" style="--rot: 2deg; --glow-color: var(--sky);">
+      <div class="tape"></div>
+      <div class="photo-placeholder">
+        <img src="IMG_1674.jpeg" alt="Anı 2">
+      </div>
+      <p class="caption">ZORLA İŞ YERİNDEN SAHİLE KADAR YÜRÜTÜP YİNE ZORLA YEMEK YEDİRMİŞTİM</p>
+    </div>
+
+    <div class="polaroid" style="--rot: -1deg; --glow-color: var(--accent2);">
+      <div class="tape"></div>
+      <div class="photo-placeholder">
+        <img src="IMG_1703.jpeg" alt="Anı 3">
+      </div>
+      <p class="caption">🫧DOPİNG'TE🫧 HER ŞEYİ İTİRAF ETMİŞTİ BİRDE FUL ÇAKIR OLMAYI AMAÇLADI AMA SADECE BAŞI DÖNDÜ BU BEBEĞİN</p>
+    </div>
+
+    <div class="polaroid" style="--rot: 4deg; --glow-color: var(--accent4);">
+      <div class="tape"></div>
+      <div class="photo-placeholder">
+        <img src="IMG_1697.jpeg" alt="Anı 4">
+      </div>
+      <p class="caption">DOPİNGTEN KARELER APOLİTİK SAÇIM & BİZ</p>
+    </div>
+
+     <div class="polaroid" style="--rot: 2deg; --glow-color: var(--sky);">
+      <div class="tape"></div>
+      <div class="photo-placeholder">
+        <img src="IMG_1742.jpeg" alt="Anı 2">
+      </div>
+      <p class="caption">ONA YÜZÜK VEREBİLMEK İÇİN ZORLA DENİZE SOKMANIN VERDİĞİ YORGUNLUK VE KEYİFLE BİRA YUDUMLUYORUZ AHSHHADHSA </p>
+    </div>
+
+    <div class="polaroid" style="--rot: -1deg; --glow-color: var(--accent2);">
+      <div class="tape"></div>
+      <div class="photo-placeholder">
+        <img src="IMG_1752.jpeg" alt="Anı 3">
+      </div>
+      <p class="caption">AMA DONDURMAYLA AYNI RESMEN O YÜZDEN ÇEKTİM</p>
+    </div>
+
+  </div>
+</section>
 
 <!-- ═══════════════════════════════════════
      MARQUEE 2 (reverse)
@@ -840,7 +1087,7 @@ function launchRocket() {
   rockets.push(new Rocket());
   fw_count++;
   const next = fw_count < 12 ? 300 + Math.random() * 500 : 800 + Math.random() * 1200;
-  if (fw_count < 30) {
+  if (fw_count < 15) {
     setTimeout(launchRocket, next);
   } else {
     setTimeout(() => {
@@ -852,7 +1099,7 @@ function launchRocket() {
         canvas.style.opacity = op;
         if (op <= 0) { clearInterval(fade); canvas.style.display = 'none'; }
       }, 50);
-    }, 5000);
+    }, 1000);
   }
 }
 
